@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journal</title>
+</head>
+<body>
+<button id="doGetArticles">List Articles</button>
+<table>
+    <tbody>
+        <thead id="articlesHead"><tr>
+            <th>id</th>
+            <th>Name</th>
+            <th>Authors</th>
+            <th>Date</th>
+        </tr></thead>
+    </tbody>
+</table>
+<form name="articleForm">
+    <input type="hidden" name="id" value="0"/>
+    <p>
+        <label>Name: </label><br>
+        <input name="name"/>
+    </p>
+    <p>
+        <label>Authors: </label><br>
+        <input name="authors"/>
+    </p>
+    <button id="submitBtn" type="submit">Search</button>
+</form>
+<script>
+
+//const tbody = document.querySelector("tbody");
+const tbody = document.querySelector("tbody");
+currentCollection = "articles";
+
+async function getDocuments(search=""){
+    clear();
+    if(search == "")
+        url = "/api/articles"
+    else
+        url = "/api/search/" + search
+
+    const response = await fetch(url, {
+        method: "GET",
+        headers: {"Accept": "application/json"}
+    });
+    if (response.ok){
+        const documents = await response.json();
+        documents.forEach(doc => {
+            tbody.append(row(doc));
+        });
+    }
+}
+
+function row(doc){
+    const tr = document.createElement("tr");
+    tr.setAttribute("data-rowid", doc._id);
+    createArticleRow(doc,tr);
+    return tr;
+}
+
+function createArticleRow(doc, tr){
+    const idTd = document.createElement("td");
+    idTd.append(doc._id);
+    tr.append(idTd);
+
+    const nameTd = document.createElement("td");
+    nameTd.append(doc.name);
+    tr.append(nameTd);
+
+    const authorsTd = document.createElement("td");
+    authorsTd.append(doc.authors);
+    tr.append(authorsTd);
+
+    const dateTd = document.createElement("td");
+    dateTd.append(doc.publishing_date);
+    tr.append(dateTd);
+}
+
+doGetArticles.onclick = () => {
+    clear();
+    getDocuments();
+}
+
+document.forms["articleForm"].addEventListener("submit", e => {
+    e.preventDefault();
+    const form = document.forms["articleForm"];
+    const name = form.elements["name"].value;
+    //const authors = form.elements["authors"].value;
+    getDocuments(search=name)
+});
+
+function clear(){
+    while (tbody.firstChild != tbody.lastChild){
+        tbody.removeChild(tbody.lastChild);
+    }
+}
+
+getDocuments();
+</script>
+</body>
+</html>
